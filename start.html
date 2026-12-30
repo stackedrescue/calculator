@@ -78,7 +78,7 @@ function render(){
  const scored=CARDS.map(c=>{const usable=sel.reduce((s,h)=>s+(c.credits[h]||0),0);return {...c,usable,net:usable-c.fee};}).sort((a,b)=>b.net-a.net);
  const best=scored[0];
  r.innerHTML=(best.net>0?`<p><b>Best fit: ${best.name}.</b> About $${best.usable}/yr in credits your family would naturally use vs. $${best.fee} annual fee — roughly <b>$${best.net} ahead</b> before points. ${best.note}</p>`
- :`<p><b>Honest answer: no premium card yet.</b> Your checked habits don't beat any annual fee. A no-annual-fee card is smarter for now — join the email and we'll tell you if that changes.'+(best.net>=-50?' Closest was '+best.name+' at '+best.net+'/yr — one more credit your family would naturally use could flip it.':'')+(sel.includes('groceries')?' Note: grocery points (like Amex Gold 4x) are not counted here — only credits.':'')+'</p>`)
+ :`<p><b>Honest answer: no premium card yet.</b> Your checked habits don't beat any annual fee. A no-annual-fee card is smarter for now — join the email and we'll tell you if that changes.${best.net>=-50?` Closest was ${best.name} at $${best.net}/yr — one more credit your family would naturally use could flip it.`:''}${sel.includes('groceries')?' Note: grocery points (like Amex Gold 4x) are not counted here — only credits.':''}</p>`)
  +'<ul>'+scored.map(c=>`<li><b>${c.name}:</b> ~$${c.usable} usable credits − $${c.fee} fee = ${c.net>=0?'+':''}$${c.net}/yr</li>`).join('')+'</ul>';
 }
 hEl.addEventListener('change',render);document.getElementById('balance').addEventListener('change',render);render();
