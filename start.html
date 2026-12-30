@@ -26,7 +26,7 @@ a{color:var(--accent2)}
 <h2>Should your family have a premium card at all?</h2>
 <p>Honest answer: <b>sometimes no.</b> A premium card only makes sense if all three are true:</p>
 <ul>
-<li>You pay the full balance every month. If you carry a balance, interest wipes out every credit — skip premium cards until that's fixed.</li>
+<li>You usually pay in full. Carrying a balance isn't an automatic no — but interest is real math: $1,000 carried at ~25% APR costs about $250/year, which can erase the credits. Small, brief, or 0%-APR balances are different from large revolving ones.</li>
 <li>Your family will actually use the credits: groceries, dining out, streaming, travel to family.</li>
 <li>Someone in the household will spend 10 minutes a month checking deadlines. (That's what our free email is for.)</li>
 </ul>
@@ -48,7 +48,7 @@ a{color:var(--accent2)}
 <p>Check what your family already does. We'll estimate usable credits vs. the annual fee — only counting credits you'd naturally use.</p>
 <div id="habits"></div><label style="display:flex;gap:12px;padding:12px 0;cursor:pointer;font-size:17px;color:#8a3b12"><input type="checkbox" id="balance" style="width:22px;height:22px;accent-color:#c0392b"><span><b>We sometimes carry a balance month to month</b></span></label>
 <div id="result" style="margin-top:16px"></div>
-<p class="fine">Estimates only, using published benefit amounts checked Dec 2026. Annual fees: Amex Gold $325, Venture X $395, Sapphire Reserve $795, Amex Platinum $895. Confirm current terms with the issuer before applying. If you carry a balance, none of these are right yet.</p></div>
+<p class="fine">Estimates only, using published benefit amounts checked Dec 2026. Annual fees: Amex Gold $325, Venture X $395, Sapphire Reserve $795, Amex Platinum $895. Confirm current terms with the issuer before applying. If you carry a balance, subtract the interest first — it can erase the credits.</p></div>
 <script>
 const HABITS=[
 ["groceries","Groceries at supermarkets most weeks"],
@@ -71,13 +71,12 @@ const CARDS=[
 const hEl=document.getElementById('habits');
 HABITS.forEach(([id,label])=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:17px;color:var(--muted)';l.innerHTML=`<input type="checkbox" value="${id}" style="width:22px;height:22px;accent-color:var(--accent2);margin-top:2px"><span>${label}</span>`;hEl.appendChild(l);});
 function render(){
- if(document.getElementById('balance').checked){document.getElementById('result').innerHTML='<p><b>Honest answer: no premium card yet.</b> Interest on a carried balance wipes out every credit. Pay it down first — join the free email and we\'ll help you know when the math flips.</p>';return;}
- const sel=[...hEl.querySelectorAll('input:checked')].map(i=>i.value);
+  const sel=[...hEl.querySelectorAll('input:checked')].map(i=>i.value);
  const r=document.getElementById('result');
  if(!sel.length){r.innerHTML='<p>Check a few boxes and we\'ll do the math.</p>';return;}
  const scored=CARDS.map(c=>{const usable=sel.reduce((s,h)=>s+(c.credits[h]||0),0);return {...c,usable,net:usable-c.fee};}).sort((a,b)=>b.net-a.net);
  const best=scored[0];
- r.innerHTML=(best.net>0?`<p><b>Best fit: ${best.name}.</b> About $${best.usable}/yr in credits your family would naturally use vs. $${best.fee} annual fee — roughly <b>$${best.net} ahead</b> before points. ${best.note}</p>`
+ r.innerHTML=(document.getElementById('balance').checked?'<p><b>Balance check:</b> carrying $1,000 at ~25% APR costs about $250/year in interest. Subtract that from any net below — if interest beats the credits, pay the balance down first. A small or 0%-APR balance may still leave the math positive.</p>':'')+(best.net>0?`<p><b>Best fit: ${best.name}.</b> About $${best.usable}/yr in credits your family would naturally use vs. $${best.fee} annual fee — roughly <b>$${best.net} ahead</b> before points. ${best.note}</p>`
  :`<p><b>Honest answer: no premium card yet.</b> Your checked habits don't beat any annual fee. A no-annual-fee card is smarter for now — join the email and we'll tell you if that changes.${best.net>=-50?` Closest was ${best.name} at $${best.net}/yr — one more credit your family would naturally use could flip it.`:''}${sel.includes('groceries')?' Note: grocery points (like Amex Gold 4x) are not counted here — only credits.':''}</p>`)
  +'<ul>'+scored.map(c=>`<li><b>${c.name}:</b> ~$${c.usable} usable credits − $${c.fee} fee = ${c.net>=0?'+':''}$${c.net}/yr</li>`).join('')+'</ul>';
 }
