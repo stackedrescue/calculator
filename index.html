@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stacked — Use every credit you already paid for</title>
+<meta name="description" content="See which credit card credits expire this month, this quarter, and this year — before they reset to zero.">
+<style>
+  :root{--bg:#0b1020;--panel:#131a30;--panel2:#1a2340;--text:#f4f6ff;--muted:#aab4d6;--accent:#ffd166;--accent2:#6ee7b7;--line:#2a3560}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#24306b,transparent),var(--bg);color:var(--text)}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 70px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:8px 0 34px}
+  .logo{font-weight:900;letter-spacing:-.04em;font-size:30px}.logo span{color:var(--accent)}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:13px}
+  h1{font-size:clamp(42px,7vw,76px);line-height:.96;letter-spacing:-.05em;margin:10px 0 18px;max-width:850px}
+  h1 em{color:var(--accent);font-style:normal}
+  .sub{font-size:20px;line-height:1.5;color:var(--muted);max-width:720px}
+  .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:34px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  h2{margin:0 0 8px;font-size:26px;letter-spacing:-.03em}.hint{color:var(--muted);line-height:1.5}
+  .cards{display:grid;gap:12px;margin-top:18px}
+  label.cardpick{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer}
+  label.cardpick:has(input:checked){border-color:var(--accent);background:rgba(255,209,102,.08)}
+  input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);margin-top:2px}
+  .cardpick b{display:block;font-size:17px}.cardpick small{color:var(--muted);line-height:1.45;display:block;margin-top:3px}
+  .total{font-size:64px;font-weight:950;letter-spacing:-.06em;color:var(--accent);line-height:1;margin:14px 0 4px}
+  .buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .bucket{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .bucket b{font-size:22px;display:block}.bucket span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  ul{padding-left:20px;color:var(--muted);line-height:1.65}
+  button{background:var(--accent);color:#171106;border:0;border-radius:999px;padding:14px 20px;font-weight:850;font-size:16px;cursor:pointer;width:100%}
+  button.secondary{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:10px}
+  input[type=email]{width:100%;padding:14px 16px;border-radius:999px;border:1px solid var(--line);background:#0d1430;color:var(--text);font-size:16px;margin:12px 0}
+  .fine{font-size:12.5px;color:#8792b8;line-height:1.55;margin-top:16px}
+  .calendar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+  @media(max-width:820px){.calendar{grid-template-columns:1fr 1fr}}
+  .cal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .cal b{color:var(--accent2)} .cal p{color:var(--muted);line-height:1.5}
+  section{margin-top:54px}
+  .share{white-space:pre-wrap;background:#0d1430;border:1px dashed var(--line);border-radius:14px;padding:14px;color:var(--muted);display:none;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><div class="logo">Stacked<span>.</span></div><div class="pill">Founding sprint · No bank login</div></nav>
+
+  <h1>Your card credits are expiring. <em>Use them first.</em></h1>
+  <p class="sub">Premium cards quietly reset hundreds of dollars in credits every month, quarter, and half-year. Stacked shows what is at risk in your wallet — and reminds you before it resets to zero.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>What am I about to lose?</h2>
+      <p class="hint">Pick the cards in your wallet. We estimate the face value of credits in the current reset windows. Enrollment and eligibility rules still apply.</p>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="card" aria-live="polite">
+      <h2>Your rescue number</h2>
+      <div class="total" id="total">$0</div>
+      <p class="hint" id="summary">Select at least one card to see what could expire unused.</p>
+      <div class="buckets">
+        <div class="bucket"><span>This month</span><b id="month">$0</b></div>
+        <div class="bucket"><span>This quarter</span><b id="quarter">$0</b></div>
+        <div class="bucket"><span>Face value / yr</span><b id="year">$0</b></div>
+      </div>
+      <ul id="details"></ul>
+      <button id="shareBtn" type="button">Copy my rescue number</button>
+      <div class="share" id="shareText"></div>
+
+      <h2 style="margin-top:30px">Get the weekly rescue email</h2>
+      <p class="hint">One short email: which credits expire in the next 14 days, and the simplest way to use them. No bank login. No spam.</p>
+      <form id="signup" action="https://getstacked.beehiiv.com/subscribe" method="get">
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        <button type="submit">Get the weekly rescue email</button>
+      </form>
+      <p class="fine" id="signupMsg">Free weekly email. We will never ask for bank or card logins. Unsubscribe anytime.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>The four clocks</h2>
+    <p class="hint">Most people miss credits because every benefit runs on a different clock.</p>
+    <div class="calendar">
+      <div class="cal"><b>Monthly</b><p>Uber Cash, streaming, dining and Dunkin' credits. Small amounts, gone every month.</p></div>
+      <div class="cal"><b>Quarterly</b><p>Amex Platinum Resy ($100) and lululemon ($75). The big silent reset.</p></div>
+      <div class="cal"><b>Semi-annual</b><p>Hotel, dining, StubHub and Resy halves. June 30 and December 31 are danger dates.</p></div>
+      <div class="cal"><b>Anniversary</b><p>Travel credits that follow your account-open date — not January 1. Easy to misjudge.</p></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Our promise</h2>
+    <ul>
+      <li><b>Consumer first:</b> if another portal or card is worth more, we say so.</li>
+      <li><b>Disclosed partnerships:</b> if a merchant or issuer pays us, we label it.</li>
+      <li><b>No selling personal data.</b> The network grows because users rescue real dollars and invite their household.</li>
+    </ul>
+    <p class="fine">Estimates use published issuer benefit amounts checked December 29, 2026. Credits require enrollment/activation where stated, eligible merchants, and payment with the card. Always confirm remaining balances and terms in your issuer account before spending. Stacked is not a bank or financial adviser.</p>
+  </section>
+</div>
+
+<script>
+const now = new Date();
+const month = now.getMonth(); // 0-11
+const isQuarterEndMonth = [2,5,8,11].includes(month);
+const isHalfEndMonth = [5,11].includes(month);
+
+const DATA = [
+  {
+    id:'amex-plat', name:'American Express Platinum',
+    blurb:'Resy $100/qtr · lululemon $75/qtr · lodging $300/half · monthly Uber/streaming/Walmart+',
+    monthly: 15 + 25 + 12.95 + (month===11 ? 20 : 0),
+    quarterly: 100 + 75,
+    semiannual: 300,
+    annualFace: 200 + 300 + 400 + 300 + 600 + 155,
+    notes:['Enroll before you spend: Resy, lululemon and digital entertainment.','December Uber Cash is $35, not $15.']
+  },
+  {
+    id:'amex-gold', name:'American Express Gold',
+    blurb:'Dining $10/mo · Uber Cash $10/mo · Dunkin’ $7/mo · Resy $50/half',
+    monthly: 10 + 10 + 7,
+    quarterly: 0,
+    semiannual: 50,
+    annualFace: 120 + 120 + 84 + 100,
+    notes:['Resy is two $50 halves, not one $100 pool.']
+  },
+  {
+    id:'csr', name:'Chase Sapphire Reserve',
+    blurb:'Exclusive Tables dining $150/half · StubHub $150/half · The Edit up to $500/yr · Lyft $10/mo',
+    monthly: 10,
+    quarterly: 0,
+    semiannual: 150 + 150,
+    annualFace: 300 + 300 + 500 + 120,
+    notes:['StubHub requires one-time activation.','The $300 travel credit follows your account anniversary and is excluded from the expiry buckets.']
+  },
+  {
+    id:'venturex', name:'Capital One Venture X',
+    blurb:'$300 Capital One Travel credit each account year · 10,000 anniversary miles',
+    monthly: 0, quarterly: 0, semiannual: 0,
+    annualFace: 300,
+    notes:['The travel credit expires the day before your account-open anniversary — not December 31.']
+  }
+];
+
+const cardsEl = document.getElementById('cards');
+DATA.forEach(c=>{
+  const label=document.createElement('label');
+  label.className='cardpick';
+  label.innerHTML=`<input type="checkbox" value="${c.id}"><span><b>${c.name}</b><small>${c.blurb}</small></span>`;
+  cardsEl.appendChild(label);
+});
+
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+
+function render(){
+  const selected = DATA.filter(c=>document.querySelector(`input[value="${c.id}"]`).checked);
+  const monthly = selected.reduce((s,c)=>s+c.monthly,0);
+  const quarterly = selected.reduce((s,c)=>s+c.quarterly,0);
+  const semiannual = selected.reduce((s,c)=>s+c.semiannual,0);
+  const annualFace = selected.reduce((s,c)=>s+c.annualFace,0);
+
+  const thisMonth = monthly + (isQuarterEndMonth ? quarterly : 0) + (isHalfEndMonth ? semiannual : 0);
+  const thisQuarter = monthly*3 + quarterly + (isHalfEndMonth ? semiannual : 0);
+
+  document.getElementById('total').textContent = money(thisQuarter);
+  document.getElementById('month').textContent = money(thisMonth);
+  document.getElementById('quarter').textContent = money(thisQuarter);
+  document.getElementById('year').textContent = money(annualFace);
+  document.getElementById('summary').textContent = selected.length
+    ? `Estimated face value at risk this quarter across ${selected.length} card${selected.length>1?'s':''}, before any credits you have already used.`
+    : 'Select at least one card to see what could expire unused.';
+
+  const details=document.getElementById('details');
+  details.innerHTML='';
+  selected.forEach(c=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<b style="color:var(--text)">${c.name}:</b> ${money(c.monthly)}/mo monthly credits${c.quarterly?`, ${money(c.quarterly)}/quarter`:''}${c.semiannual?`, ${money(c.semiannual)}/half-year`:''}. ${c.notes.join(' ')}`;
+    details.appendChild(li);
+  });
+  return {selected,thisMonth,thisQuarter,annualFace};
+}
+cardsEl.addEventListener('change',render);
+render();
+
+document.getElementById('shareBtn').addEventListener('click', async ()=>{
+  const r=render();
+  const text = r.selected.length
+    ? `I have an estimated ${money(r.thisQuarter)} in credit card credits at risk this quarter (${money(r.thisMonth)} this month). I checked with Stacked — use every credit you already paid for.`
+    : 'I am checking which credit card credits are about to expire with Stacked.';
+  const box=document.getElementById('shareText');
+  box.textContent=text; box.style.display='block';
+  try{ await navigator.clipboard.writeText(text); document.getElementById('shareBtn').textContent='Copied — share it'; }catch(e){}
+});
+</script>
+</body>
+</html>
