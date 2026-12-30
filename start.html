@@ -42,6 +42,46 @@ a{color:var(--accent2)}
 </ul>
 <p>Rule of thumb: add up only the credits your family would <b>naturally</b> use. If that number beats the annual fee with room to spare, it's a fit. If you have to invent spending to justify it, it's not.</p></div>
 
+
+<div class="card"><span class="tag">Try it · 30 seconds</span>
+<h2>Which card fits your family?</h2>
+<p>Check what your family already does. We'll estimate usable credits vs. the annual fee — only counting credits you'd naturally use.</p>
+<div id="habits"></div>
+<div id="result" style="margin-top:16px"></div>
+<p class="fine">Estimates only, using published benefit amounts checked Dec 2026. Annual fees: Amex Gold $325, Venture X $395, Sapphire Reserve $795, Amex Platinum $895. Confirm current terms with the issuer before applying. If you carry a balance, none of these are right yet.</p></div>
+<script>
+const HABITS=[
+["groceries","Groceries at supermarkets most weeks"],
+["takeout","Takeout / Uber Eats at least monthly"],
+["dining","Family dinners out monthly"],
+["streaming","Pay for streaming (Disney+, Hulu, etc.)"],
+["dunkin","Dunkin' runs"],
+["travel","Fly or hotel-stay 1-2x a year (family trips, grandparents)"],
+["hotels","Book nicer hotels / resorts"],
+["tickets","Concerts, sports, shows"],
+["lulu","Shop lululemon"],
+["walmart","Walmart+ / Walmart groceries"],
+];
+const CARDS=[
+{name:"Amex Gold",fee:325,credits:{groceries:0,takeout:120,dining:220,dunkin:84},note:"Food-family card. Credits: $120 dining + $120 Uber Cash + $100 Resy + $84 Dunkin'."},
+{name:"Capital One Venture X",fee:395,credits:{travel:400},note:"Simplest premium card: $300 travel credit + 10,000 anniversary miles (~$100 travel)."},
+{name:"Chase Sapphire Reserve",fee:795,credits:{travel:300,dining:300,tickets:300,hotels:250},note:"Big credits, big fee. Needs dining + travel + tickets to beat $795."},
+{name:"Amex Platinum",fee:895,credits:{dining:400,streaming:300,takeout:200,lulu:300,walmart:155,hotels:300},note:"Largest credit stack, most tracking. Only wins if your family uses most of it."},
+];
+const hEl=document.getElementById('habits');
+HABITS.forEach(([id,label])=>{const l=document.createElement('label');l.style.cssText='display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:17px;color:var(--muted)';l.innerHTML=`<input type="checkbox" value="${id}" style="width:22px;height:22px;accent-color:var(--accent2);margin-top:2px"><span>${label}</span>`;hEl.appendChild(l);});
+function render(){
+ const sel=[...hEl.querySelectorAll('input:checked')].map(i=>i.value);
+ const r=document.getElementById('result');
+ if(!sel.length){r.innerHTML='<p>Check a few boxes and we\'ll do the math.</p>';return;}
+ const scored=CARDS.map(c=>{const usable=sel.reduce((s,h)=>s+(c.credits[h]||0),0);return {...c,usable,net:usable-c.fee};}).sort((a,b)=>b.net-a.net);
+ const best=scored[0];
+ r.innerHTML=(best.net>0?`<p><b>Best fit: ${best.name}.</b> About $${best.usable}/yr in credits your family would naturally use vs. $${best.fee} annual fee — roughly <b>$${best.net} ahead</b> before points. ${best.note}</p>`
+ :`<p><b>Honest answer: no premium card yet.</b> Your checked habits don't beat any annual fee. A no-annual-fee card is smarter for now — join the email and we'll tell you if that changes.</p>`)
+ +'<ul>'+scored.map(c=>`<li><b>${c.name}:</b> ~$${c.usable} usable credits − $${c.fee} fee = ${c.net>=0?'+':''}$${c.net}/yr</li>`).join('')+'</ul>';
+}
+hEl.addEventListener('change',render);render();
+</script>
 <div class="card"><span class="tag">Step 3 · The household trick</span>
 <h2>Two adults can mean double the credits</h2>
 <p>Credits are usually per card, not per household. When each partner has their own card, many credits double. Sometimes an authorized-user card is enough; sometimes a second full card wins. We'll walk through that math in the weekly email — and always show the annual-fee cost next to the benefit.</p></div>
